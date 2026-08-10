@@ -1,11 +1,11 @@
 /**
  * i18n - Internationalisierung / Übersetzungsmodul
- * Bietet t(), initI18n(), setLocale(), getLocale(), getSupportedLocales(),
+ * Bietet t(), initI18n(), setLocale(), getLocale(), getIntlLocale(), getSupportedLocales(),
  * formatDate(), formatTime() für die gesamte App.
  * Dependencies: none (vanilla JS, Fetch API, Intl API)
  */
 
-const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'it', 'sv', 'el', 'ru', 'tr', 'zh', 'ja', 'ar', 'hi', 'pt', 'uk', 'pl', 'nl', 'cs', 'vi', 'hu', 'ko', 'id', 'fa', 'fil'];
+const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'it', 'sv', 'el', 'ru', 'tr', 'zh', 'ja', 'ar', 'hi', 'pt', 'uk', 'pl', 'nl', 'cs', 'vi', 'hu', 'ko', 'id', 'fa', 'fil', 'sr'];
 const RTL_LOCALES = new Set(['ar', 'fa']);
 const DEFAULT_LOCALE = 'de';
 const STORAGE_KEY = 'yuvomi-locale';
@@ -26,7 +26,7 @@ const i18nReadyPromise = new Promise((resolve) => {
 });
 
 function applyDocumentLocale(locale) {
-  document.documentElement.lang = locale;
+  document.documentElement.lang = getIntlLocale(locale);
   document.documentElement.dir = RTL_LOCALES.has(locale) ? 'rtl' : 'ltr';
 }
 
@@ -213,6 +213,19 @@ export function getLocale() {
 }
 
 /**
+ * BCP-47-Tag für sichtbare, von Intl erzeugte Texte.
+ *
+ * `sr` und `sr-RS` verwenden ohne Script-Subtag standardmäßig Kyrillisch. Der
+ * App-Katalog ist bewusst serbisches Latein, deshalb müssen Monats-, Wochentags-,
+ * Sprach-, Regions- und Währungsnamen denselben Script verwenden. Speicherung,
+ * Locale-Datei und API-Parameter bleiben weiterhin beim kanonischen Code `sr`.
+ */
+export function getIntlLocale(locale = currentLocale) {
+  const serbian = /^sr(?:-([A-Z]{2}))?$/.exec(locale);
+  return serbian ? `sr-Latn${serbian[1] ? `-${serbian[1]}` : ''}` : locale;
+}
+
+/**
  * Locale für Zahlen-/Währungsformatierung (Intl.NumberFormat).
  * Nutzt die gespeicherte Region (voller BCP-47-Tag, z. B. "de-CH" für Schweizer
  * Gruppierung 123'456.78), damit Zahlenformate unabhängig von der UI-Sprache
@@ -226,7 +239,8 @@ export function getFormatLocale() {
   } catch {
     stored = null;
   }
-  return stored && /^[a-z]{2,3}-[A-Z]{2}$/.test(stored) ? stored : currentLocale;
+  const locale = stored && /^[a-z]{2,3}-[A-Z]{2}$/.test(stored) ? stored : currentLocale;
+  return getIntlLocale(locale);
 }
 
 // Gecachte Intl.NumberFormat-Instanzen je (Format-Locale × Options). Die
@@ -374,7 +388,7 @@ export function formatTime(date) {
     const displayHour = hour % 12 || 12;
     return `${displayHour}:${minute} ${hour >= 12 ? 'PM' : 'AM'}`;
   }
-  return new Intl.DateTimeFormat(currentLocale, {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,

@@ -3,7 +3,7 @@
  * Zweck: Statistik-Tab (Zeitraum-Filter, Summary-Cards, Trendlinie, Donut, CSV-Export).
  */
 import { api } from '/api.js';
-import { t, formatDate, getLocale } from '/i18n.js';
+import { t, formatDate, getIntlLocale } from '/i18n.js';
 import { wireTablist } from '/utils/tablist.js';
 import { renderSkeletonList } from '/utils/skeleton.js';
 
@@ -357,7 +357,7 @@ function renderTrendChart() {
 function periodLabel(period) {
   if (/^\d{4}-\d{2}$/.test(period)) {
     const [y, m] = period.split('-').map(Number);
-    return new Intl.DateTimeFormat(getLocale(), { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
+    return new Intl.DateTimeFormat(getIntlLocale(), { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1));
   }
   return formatDate(period);
 }

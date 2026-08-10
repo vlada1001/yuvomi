@@ -10,12 +10,12 @@ import { createNotificationChannelStore } from './notification-channels.js';
 import { gotifyProvider } from './notification-providers/gotify.js';
 import { ntfyProvider } from './notification-providers/ntfy.js';
 import { syncAllBirthdayReminders } from './birthdays.js';
+import { resolveHouseholdLocale, translate } from '../utils/i18n.js';
 
 const log = createLogger('Notifications');
 const APP_NAME = 'Yuvomi';
 // Greift nur, wenn die verknuepfte Entitaet inzwischen geloescht wurde: nie den
 // App-Namen als Body wiederholen, sonst besteht die Notification nur aus "Yuvomi" (#581).
-const FALLBACK_BODY = 'Reminder';
 const RETRY_DELAY_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 const PROVIDER_TIMEOUT_MS = 8_000;
@@ -49,8 +49,8 @@ function subscriptionBody(reminder) {
   return parts.join(' - ');
 }
 
-function reminderPayload(reminder) {
-  const title = reminder.entity_title || FALLBACK_BODY;
+function reminderPayload(reminder, locale) {
+  const title = reminder.entity_title || translate(locale, 'calendar.iconBell');
   return {
     title: APP_NAME,
     body: reminder.entity_type === 'subscription' && reminder.entity_title
@@ -179,6 +179,7 @@ export async function processDueNotifications({
   const activeDb = getDb();
   const nowIso = iso(now);
   const store = channelStore || createNotificationChannelStore({ db: activeDb });
+  const locale = resolveHouseholdLocale(activeDb);
 
   const users = activeDb.prepare('SELECT id FROM users').all();
   for (const user of users) {
@@ -212,7 +213,7 @@ export async function processDueNotifications({
   const markPushed = activeDb.prepare('UPDATE reminders SET pushed_at = ? WHERE id = ?');
 
   for (const reminder of due) {
-    const payload = reminderPayload(reminder);
+    const payload = reminderPayload(reminder, locale);
     const channels = store.listEnabledChannelsForUser(reminder.created_by);
     const pushCount = activeDb.prepare('SELECT COUNT(*) AS c FROM push_subscriptions WHERE user_id = ?').get(reminder.created_by).c;
     const targets = [];

@@ -18,7 +18,7 @@
  */
 import {
   t,
-  getLocale,
+  getIntlLocale,
   parseDateInput,
   formatDateInput,
   parseTimeInput,
@@ -459,7 +459,7 @@ class YuvomiDatepicker extends HTMLElement {
         </div>
       </div>`);
 
-    const locale = getLocale();
+    const locale = getIntlLocale();
     const wdRow = el.querySelector('.ydp-cal__weekdays');
     weekdayLabels(locale).forEach((w) => {
       wdRow.insertAdjacentHTML('beforeend', `<span class="ydp-cal__wd">${esc(w)}</span>`);
@@ -493,7 +493,7 @@ class YuvomiDatepicker extends HTMLElement {
   }
 
   _paintDays(el, sub) {
-    const locale = getLocale();
+    const locale = getIntlLocale();
     el.querySelector('.ydp-cal__label').textContent =
       monthLabel(locale, this._viewYear, this._viewMonth);
 

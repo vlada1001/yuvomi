@@ -10,7 +10,7 @@ import { openModal as openSharedModal, closeModal, confirmOverModal, advancedSec
 import { renderDocumentAttachField, bindDocumentAttachField } from '/components/document-attach.js';
 import { stagger, vibrate, scheduleUndoableDelete } from '/utils/ux.js';
 import { wireTablist } from '/utils/tablist.js';
-import { t, formatDate, getLocale, getNumberFormat } from '/i18n.js';
+import { t, formatDate, getIntlLocale, getNumberFormat } from '/i18n.js';
 import { esc } from '/utils/html.js';
 import { renderSkeletonList } from '/utils/skeleton.js';
 import { render as renderSplitExpenses } from '/pages/split-expenses.js';
@@ -119,7 +119,7 @@ function defaultCategory(type) {
 function getMonthName(monthIndex) {
   // monthIndex: 0-based (0=Januar, 11=Dezember)
   const date = new Date(2000, monthIndex, 1);
-  return new Intl.DateTimeFormat(getLocale(), { month: 'long' }).format(date);
+  return new Intl.DateTimeFormat(getIntlLocale(), { month: 'long' }).format(date);
 }
 
 // --------------------------------------------------------

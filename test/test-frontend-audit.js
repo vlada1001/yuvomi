@@ -376,7 +376,9 @@ test('runtime locale changes keep language and writing direction synchronized', 
 
   assert.match(i18n, /const RTL_LOCALES\s*=\s*new Set\(\[['"]ar['"],\s*['"]fa['"]\]\)/);
   assert.match(i18n, /function applyDocumentLocale\(locale\)/);
-  assert.match(i18n, /document\.documentElement\.lang\s*=\s*locale/);
+  assert.match(i18n, /document\.documentElement\.lang\s*=\s*getIntlLocale\(locale\)/);
+  assert.match(i18n, /return serbian \? `sr-Latn/,
+    'Serbian UI text uses the Latin script in browser-generated labels too');
   assert.match(i18n, /document\.documentElement\.dir\s*=\s*RTL_LOCALES\.has\(locale\)\s*\?\s*['"]rtl['"]\s*:\s*['"]ltr['"]/);
   assert.equal((i18n.match(/applyDocumentLocale\(/g) || []).length, 3);
   assert.match(

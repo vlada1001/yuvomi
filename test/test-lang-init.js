@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 
 const SRC = readFileSync(new URL('../public/lang-init.js', import.meta.url), 'utf8');
+const I18N_SRC = readFileSync(new URL('../public/i18n.js', import.meta.url), 'utf8');
 
 /** Führt lang-init.js in einer Sandbox aus und liefert die gesetzten HTML-Metadaten. */
 function runLangInitState({ stored = null, languages = undefined, language = undefined, throwOnStorage = false } = {}) {
@@ -38,6 +39,12 @@ test('gültiger localStorage-Override gewinnt', () => {
   assert.equal(runLangInit({ stored: 'fr', languages: ['de-DE'] }), 'fr');
 });
 
+test('frühes Bootstrap und Laufzeit unterstützen dieselben Locales', () => {
+  const early = SRC.match(/var SUPPORTED = \[([^\]]+)\]/)?.[1].match(/'([a-z-]+)'/g)?.sort();
+  const runtime = I18N_SRC.match(/const SUPPORTED_LOCALES = \[([^\]]+)\]/)?.[1].match(/'([a-z-]+)'/g)?.sort();
+  assert.deepEqual(early, runtime);
+});
+
 test('ungültiger localStorage-Wert wird ignoriert, Fallback auf navigator', () => {
   assert.equal(runLangInit({ stored: 'xx', languages: ['en-US', 'de'] }), 'en');
 });
@@ -48,6 +55,13 @@ test('navigator.languages: erstes unterstütztes Basis-Tag gewinnt', () => {
 
 test('Region-Tag wird auf Basis-Sprache reduziert (de-AT → de)', () => {
   assert.equal(runLangInit({ languages: ['de-AT'] }), 'de');
+});
+
+test('Serbisch deklariert vor dem Rendern das lateinische Script', () => {
+  assert.deepEqual(
+    runLangInitState({ stored: 'sr', languages: ['de-DE'] }),
+    { lang: 'sr-Latn', dir: 'ltr' },
+  );
 });
 
 test('nicht unterstützte Sprache fällt auf en zurück (th-TH → en)', () => {

@@ -58,7 +58,7 @@ export function mayEdit(req, row) {
 const LOCALE_CACHE = new Map();
 const SUPPORTED_LANGS = new Set([
   'ar', 'cs', 'de', 'el', 'en', 'es', 'fr', 'hi', 'it', 'ja',
-  'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh',
+  'nl', 'pl', 'pt', 'ru', 'sr', 'sv', 'tr', 'uk', 'vi', 'zh',
 ]);
 const CATEGORY_LABEL_KEYS = {
   housing: 'catHousing',

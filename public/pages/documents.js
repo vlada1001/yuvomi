@@ -43,6 +43,7 @@ function categoryLabels() {
 // bleiben erhalten; technische ApiError-Strings („HTTP 500"/„offline") werden auf
 // eine generische Copy gemappt statt roh angezeigt.
 function friendlyError(err) {
+  if (err?.status === 409) return t('documents.folderAlreadyExists');
   return err?.data?.error
     || (err?.name === 'ApiError' ? t('common.unknownError') : err?.message)
     || t('common.unknownError');

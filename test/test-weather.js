@@ -71,8 +71,8 @@ const OWM_FETCH = async (url) => {
   throw new Error('unexpected URL: ' + url);
 };
 
-async function getJson(baseUrl) {
-  const res = await fetch(`${baseUrl}/`);
+async function getJson(baseUrl, query = '') {
+  const res = await fetch(`${baseUrl}/${query}`);
   return { status: res.status, body: await res.json() };
 }
 
@@ -126,6 +126,32 @@ test('OWM legacy via env: provider + raw OWM icon code', async () => {
     assert.equal(body.data.provider, 'openweathermap');
     assert.equal(body.data.city, 'Hamburg');
     assert.equal(body.data.current.icon, '04d');
+  } finally { await close(); }
+});
+
+test('OWM Serbian responses are transliterated to the app Latin script', async () => {
+  const fetchFn = async (url) => {
+    assert.match(String(url), /[?&]lang=sr(?:&|$)/);
+    if (String(url).includes('/weather?')) {
+      return { ok: true, json: async () => ({
+        name: 'Београд', main: { temp: 15, feels_like: 13, humidity: 80 },
+        weather: [{ icon: '04d', description: 'облачно' }], wind: { speed: 4 },
+      }) };
+    }
+    return { ok: true, json: async () => ({
+      list: [{ dt_txt: '2026-06-06 12:00:00', main: { temp: 16 },
+        weather: [{ icon: '10d', description: 'слаба киша' }] }],
+    }) };
+  };
+  const { baseUrl, close } = await startApp({
+    env: { OPENWEATHER_API_KEY: 'key123', OPENWEATHER_CITY: 'Belgrade' },
+    fetchFn,
+  });
+  try {
+    const { body } = await getJson(baseUrl, '?lang=sr');
+    assert.equal(body.data.city, 'Beograd');
+    assert.equal(body.data.current.desc, 'oblačno');
+    assert.equal(body.data.forecast[0].desc, 'slaba kiša');
   } finally { await close(); }
 });
 

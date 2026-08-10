@@ -12,7 +12,7 @@
  */
 
 import { api } from '/api.js';
-import { t, formatDate, formatTime, getLocale, getNumberFormat } from '/i18n.js';
+import { t, formatDate, formatTime, getIntlLocale, getNumberFormat } from '/i18n.js';
 import { esc } from '/utils/html.js';
 import { wireScrollFade, scheduleUndoableDelete } from '/utils/ux.js';
 import { toLocalDateKey, parseLocalDateKey, addLocalDays } from '/utils/date.js';
@@ -3912,7 +3912,7 @@ async function cycleEndPeriodToday() {
 function cycleMonthLabel(anchorKey) {
   const d = parseLocalDateKey(`${anchorKey.slice(0, 7)}-01`);
   try {
-    return new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric' }).format(d);
+    return new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(d);
   } catch {
     return anchorKey.slice(0, 7);
   }

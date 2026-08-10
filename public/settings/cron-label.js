@@ -7,7 +7,7 @@
  * Abhängigkeiten: /i18n.js
  */
 
-import { t, formatTime, getLocale } from '/i18n.js';
+import { t, formatTime, getIntlLocale } from '/i18n.js';
 
 const NUMBER = /^\d+$/;
 const STEP = /^\*\/(\d+)$/;
@@ -34,7 +34,7 @@ function timeLabel(hour, minute) {
 function weekdayLabel(dow) {
   // 2000-01-02 war ein Sonntag: +dow trifft jeden Wochentag ohne Zeitzonenrechnung.
   const date = new Date(2000, 0, 2 + dow);
-  return new Intl.DateTimeFormat(getLocale(), { weekday: 'long' }).format(date);
+  return new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long' }).format(date);
 }
 
 /**

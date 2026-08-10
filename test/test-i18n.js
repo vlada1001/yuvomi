@@ -57,6 +57,18 @@ test('die Referenz-Locale trägt Schlüssel', () => {
   assert.ok(referenceKeys.length > 1000, `de.json hat nur ${referenceKeys.length} Schlüssel`);
 });
 
+test('sr.json bleibt vollständig in serbischer Lateinschrift', () => {
+  const source = readLocale('sr');
+  assert.doesNotMatch(source, /[А-Яа-яЉЊЂЋЏљњђћџ]/u,
+    'sr.json enthält kyrillische Zeichen statt serbischer Lateinschrift');
+  assert.doesNotMatch(source, /[\uE000-\uF8FF]/u,
+    'sr.json enthält private Generator-Marker');
+  const serbian = flatten(JSON.parse(source));
+  assert.equal(serbian.get('settings.localeLabel'), 'Jezik');
+  assert.equal(serbian.get('nav.tasks'), 'Zadaci');
+  assert.equal(serbian.get('health.tabs.vitals'), 'Vitalni parametri');
+});
+
 // Jede Locale trägt denselben Schlüsselsatz wie de.json - auch Pluralvarianten
 // für CLDR-Kategorien, die die Sprache gar nicht kennt (`_few` im Englischen,
 // `_one` im Japanischen). Das ist Absicht und kein toter Ballast, den man

@@ -5,7 +5,7 @@
  */
 
 import { api } from '/api.js';
-import { t, formatDate, formatTime, getLocale, getNumberFormat } from '/i18n.js';
+import { t, formatDate, formatTime, getIntlLocale, getNumberFormat } from '/i18n.js';
 import { esc } from '/utils/html.js';
 import { renderSkeletonList } from '/utils/skeleton.js';
 import { openModal, closeModal, confirmModal } from '/components/modal.js';
@@ -23,7 +23,7 @@ function localDate(d = new Date()) {
 // lokalisierten Monatsnamen (Audit A2-23).
 function formatMonthLabel(ym, opts = { month: 'long', year: 'numeric' }) {
   if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return String(ym || '');
-  return new Intl.DateTimeFormat(getLocale(), opts).format(new Date(`${ym}-01T00:00:00`));
+  return new Intl.DateTimeFormat(getIntlLocale(), opts).format(new Date(`${ym}-01T00:00:00`));
 }
 
 function localDayParams() {
