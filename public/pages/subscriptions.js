@@ -7,6 +7,7 @@ import { api } from '/api.js';
 import { closeModal, confirmModal, confirmOverModal, openModal, advancedSection, reportFieldError } from '/components/modal.js';
 import {
   formatDate,
+  getIntlLocale,
   getLocale,
   isDateInputValid,
   parseDateInput,
@@ -38,7 +39,7 @@ const CURRENCIES = [
   'AED', 'ARS', 'AUD', 'BBD', 'BOB', 'BRL', 'BSD', 'BYN', 'BZD', 'CAD', 'CHF', 'CLP',
   'CNY', 'COP', 'CRC', 'CUP', 'CZK', 'DKK', 'DOP', 'EUR', 'GBP', 'GTQ', 'GYD',
   'HNL', 'HTG', 'HUF', 'IDR', 'INR', 'IRR', 'JMD', 'JPY', 'KRW', 'KZT', 'MXN',
-  'MYR', 'NIO', 'NOK', 'NZD', 'PAB', 'PEN', 'PHP', 'PLN', 'PYG', 'RUB', 'SAR',
+  'MYR', 'NIO', 'NOK', 'NZD', 'PAB', 'PEN', 'PHP', 'PLN', 'PYG', 'RSD', 'RUB', 'SAR',
   'SEK', 'SRD', 'TRY', 'TTD', 'UAH', 'USD', 'UYU', 'VES', 'XCD', 'ZAR',
 ];
 const DEFAULT_CATEGORY_LABELS = {
@@ -48,6 +49,12 @@ const DEFAULT_CATEGORY_LABELS = {
   Health: 'budget.subcatSubscriptionHealth',
   Education: 'budget.subcatSubscriptionEducation',
   Other: 'budget.subcatSubscriptionOther',
+};
+const DEFAULT_PAYMENT_METHOD_LABELS = {
+  'Credit Card': 'subscriptions.paymentMethodCreditCard',
+  'Debit Card': 'subscriptions.paymentMethodDebitCard',
+  'Bank Transfer': 'subscriptions.paymentMethodBankTransfer',
+  Other: 'subscriptions.paymentMethodOther',
 };
 
 function setHtml(element, html) {
@@ -67,6 +74,11 @@ function money(amount, currency = state.summary?.base_currency || state.settings
 function categoryLabel(category) {
   const name = typeof category === 'object' ? category?.name : category;
   return DEFAULT_CATEGORY_LABELS[name] ? t(DEFAULT_CATEGORY_LABELS[name]) : (name || t('subscriptions.uncategorized'));
+}
+
+function paymentMethodLabel(method) {
+  const name = typeof method === 'object' ? method?.name : method;
+  return DEFAULT_PAYMENT_METHOD_LABELS[name] ? t(DEFAULT_PAYMENT_METHOD_LABELS[name]) : (name || '');
 }
 
 function addMonths(date, count) {
@@ -111,7 +123,7 @@ function monthKey(date) {
 
 function monthLabel(key) {
   const [year, month] = key.split('-').map(Number);
-  return new Intl.DateTimeFormat(getLocale(), { month: 'short' }).format(new Date(year, month - 1, 1));
+  return new Intl.DateTimeFormat(getIntlLocale(), { month: 'short' }).format(new Date(year, month - 1, 1));
 }
 
 function cycleLabel(subscription) {
@@ -244,7 +256,7 @@ function renderFilters() {
   `);
   setHtml(method, `
     <option value="">${t('common.all')}</option>
-    ${state.meta.payment_methods.map((item) => `<option value="${item.id}">${esc(item.name)}</option>`).join('')}
+    ${state.meta.payment_methods.map((item) => `<option value="${item.id}">${esc(paymentMethodLabel(item))}</option>`).join('')}
   `);
   category.value = state.categoryId;
   method.value = state.paymentMethodId;
@@ -409,7 +421,7 @@ function renderSummary() {
 
 function renderAnalytics() {
   const categories = amountRows(state.summary?.by_category || [], categoryLabel);
-  const methods = amountRows(state.summary?.by_payment_method || []);
+  const methods = amountRows(state.summary?.by_payment_method || [], paymentMethodLabel);
   const forecast = renewalForecast();
   return `
     <section class="subscriptions-analytics">
@@ -621,7 +633,7 @@ function renderCard(subscription) {
           <span class="subscription-card__meta">
             <span><i data-lucide="calendar-clock" aria-hidden="true"></i>${formatDate(subscription.next_payment_date)} · ${dueLabel(subscription)}</span>
             <span><i data-lucide="repeat-2" aria-hidden="true"></i>${cycleLabel(subscription)}</span>
-            <span><i data-lucide="wallet-cards" aria-hidden="true"></i>${esc(subscription.payment_method_name || t('subscriptions.unspecified'))}</span>
+            <span><i data-lucide="wallet-cards" aria-hidden="true"></i>${esc(subscription.payment_method_name ? paymentMethodLabel(subscription.payment_method_name) : t('subscriptions.unspecified'))}</span>
             <span><i data-lucide="bell" aria-hidden="true"></i>${t('subscriptions.reminderMeta', { count: subscription.reminder_days })}</span>
             ${endInfo ? `<span><i data-lucide="${endInfo.icon}" aria-hidden="true"></i>${esc(endInfo.text)}</span>` : ''}
           </span>
@@ -740,7 +752,7 @@ function bindContent() {
 function currencyItems() {
   let names;
   try {
-    names = new Intl.DisplayNames([getLocale()], { type: 'currency' });
+    names = new Intl.DisplayNames([getIntlLocale()], { type: 'currency' });
   } catch {
     names = null;
   }
@@ -874,7 +886,7 @@ export function openSubscriptionModal(subscription = null) {
   ];
   const methodItems = [
     { value: '', label: t('subscriptions.unspecified') },
-    ...state.meta.payment_methods.map((item) => ({ value: item.id, label: item.name })),
+    ...state.meta.payment_methods.map((item) => ({ value: item.id, label: paymentMethodLabel(item) })),
   ];
   const initialLogo = subscription?.logo_data || '';
   const initialName = subscription?.name || '';
@@ -1394,7 +1406,7 @@ function metadataRows(items, kind) {
     <li data-id="${item.id}" data-kind="${kind}">
       <div class="subscriptions-metadata-row__view">
         ${isCat ? `<i style="background:${esc(item.color)}"></i>` : '<i data-lucide="credit-card" aria-hidden="true"></i>'}
-        <span>${esc(isCat ? categoryLabel(item) : item.name)}</span>
+        <span>${esc(isCat ? categoryLabel(item) : paymentMethodLabel(item))}</span>
         <div class="subscriptions-metadata-row__actions">
           <button class="btn btn--icon" data-move="-1" ${index === 0 ? 'aria-disabled="true"' : ''} aria-label="${t('subscriptions.moveUp')}">
             <i data-lucide="chevron-up" aria-hidden="true"></i>
@@ -1411,7 +1423,7 @@ function metadataRows(items, kind) {
         </div>
       </div>
       <div class="subscriptions-metadata-row__edit" hidden>
-        <input class="form-input subscriptions-metadata-edit-name" value="${esc(isCat ? categoryLabel(item) : item.name)}" data-original-name="${esc(item.name)}" maxlength="100" aria-label="${editLabel}">
+        <input class="form-input subscriptions-metadata-edit-name" value="${esc(isCat ? categoryLabel(item) : paymentMethodLabel(item))}" data-original-name="${esc(item.name)}" maxlength="100" aria-label="${editLabel}">
         ${isCat ? `<input class="form-input form-input--color subscriptions-metadata-edit-color" type="color" value="${esc(item.color)}" aria-label="${t('subscriptions.brandColorLabel')}">` : ''}
         <div class="subscriptions-metadata-row__actions">
           <button class="btn btn--icon" data-act="save" aria-label="${t('common.save')}">
@@ -1568,7 +1580,7 @@ function openMetadataModal() {
           const isCat = li.dataset.kind === 'categories';
           const item = state.meta[isCat ? 'categories' : 'payment_methods'].find((row) => row.id === id);
           const inUse = item?.usage_count || 0;
-          const name = item ? (isCat ? categoryLabel(item) : item.name) : '';
+          const name = item ? (isCat ? categoryLabel(item) : paymentMethodLabel(item)) : '';
           // confirmOverModal parkt das Verwalten-Modal, statt es zu ersetzen:
           // „Abbrechen" gibt es mitsamt Scrollposition und Fokus zurück. Nur
           // nach echtem Löschen wird es neu aufgebaut - die Liste hat sich

@@ -13,6 +13,7 @@
        Faellt es aus, greift die prefers-color-scheme-Regel unten.
        KEIN Inline-Skript: die CSP dieses Servers erlaubt nur `script-src 'self'`. -->
   <script src="/theme-init.js"></script>
+  <script src="/offline-i18n.js" defer></script>
   <style>
     /* Lokale Spiegel der App-Tokens (styles/tokens.css).
      *
@@ -172,8 +173,8 @@
       <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
       <line x1="12" y1="20" x2="12.01" y2="20"/>
     </svg>
-    <h1>Keine Verbindung</h1>
-    <p>Yuvomi ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung und versuche es erneut.</p>
+    <h1 id="offline-title">Keine Verbindung</h1>
+    <p id="offline-description">Yuvomi ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung und versuche es erneut.</p>
     <!-- EIN LINK AUF DIE EIGENE ADRESSE, KEIN `onclick`.
          Der Knopf trug `onclick="location.reload()"` und tat damit NICHTS: die
          CSP dieses Servers setzt `script-src 'self'` ohne `unsafe-inline`, und
@@ -189,7 +190,7 @@
         <polyline points="23 4 23 10 17 10"/>
         <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
       </svg>
-      Erneut versuchen
+      <span id="offline-retry-label">Erneut versuchen</span>
     </a>
   </main>
 </body>

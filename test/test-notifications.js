@@ -72,6 +72,10 @@ function makeDb({ withNotificationTables = true } = {}) {
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
       last_used_at TEXT
     );
+    CREATE TABLE sync_config (
+      key TEXT PRIMARY KEY,
+      value TEXT
+    );
   `);
   if (withNotificationTables) {
     db.exec(notificationMigration().up);
@@ -464,7 +468,6 @@ test('a notification names its origin in the title, in the household language', 
   const store = createNotificationChannelStore({ db });
   store.createChannel({ provider: 'ntfy', name: 'ntfy', enabled: true, config: { baseUrl: 'https://ntfy.test', topic: 'family' }, secrets: {} });
   // Die Datensprache des Haushalts, wie sie auch der Geburtstags-Titel liest.
-  db.exec('CREATE TABLE sync_config (key TEXT PRIMARY KEY, value TEXT);');
   db.prepare("INSERT INTO sync_config (key, value) VALUES ('language', 'de')").run();
   db.prepare("INSERT INTO tasks (id, title, created_by) VALUES (1, 'Müll rausbringen', 1)").run();
   db.prepare("INSERT INTO calendar_events (id, title) VALUES (2, 'Zahnarzt')").run();
@@ -626,6 +629,7 @@ test('reminders for deleted entities never send the app name as body (#581)', as
   const { createNotificationChannelStore } = await import('../server/services/notification-channels.js');
   const { processDueNotifications } = await import('../server/services/notifications.js');
   const db = makeDb();
+  db.prepare("INSERT INTO sync_config (key, value) VALUES ('language', 'sr')").run();
   const store = createNotificationChannelStore({ db });
   store.createChannel({ provider: 'ntfy', name: 'ntfy', enabled: true, config: { baseUrl: 'https://ntfy.test', topic: 'family' }, secrets: {} });
   db.prepare("INSERT INTO reminders (id, entity_type, entity_id, remind_at, created_by) VALUES (1, 'task', 999, ?, 1)")
@@ -639,7 +643,7 @@ test('reminders for deleted entities never send the app name as body (#581)', as
   await processDueNotifications({ database: db, channelStore: store, pushService, providers, now: new Date() });
   assert.equal(payloads.length, 1);
   assert.notEqual(payloads[0].body, payloads[0].title);
-  assert.equal(payloads[0].body, 'Reminder');
+  assert.equal(payloads[0].body, 'Podsetnik');
 });
 
 test('notification processor retries failed external channels after backoff', async () => {
@@ -691,6 +695,7 @@ test('admin notification routes manage channels and test sends', async () => {
   const { createNotificationChannelStore } = await import('../server/services/notification-channels.js');
   const { buildRouter } = await import('../server/routes/notifications.js');
   const db = makeDb();
+  db.prepare("INSERT INTO sync_config (key, value) VALUES ('language', 'sr')").run();
   const store = createNotificationChannelStore({ db });
   const sent = [];
   const routeProviders = {
@@ -744,7 +749,7 @@ test('admin notification routes manage channels and test sends', async () => {
   const testSend = await call(makeApp(), 'POST', `/notifications/channels/${created.json.data.id}/test`, {});
   assert.equal(testSend.status, 200);
   assert.equal(sent.length, 1);
-  assert.match(sent[0].body, /Yuvomi/);
+  assert.equal(sent[0].body, 'Ovo je probno obaveštenje.');
 
   const deleted = await call(makeApp(), 'DELETE', `/notifications/channels/${created.json.data.id}`);
   assert.equal(deleted.status, 200);

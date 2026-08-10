@@ -84,11 +84,11 @@ function langParam() {
     name: 'lang',
     in: 'query',
     required: false,
-    description: 'Language code for localized labels. Supported values: ar, de, el, en, es, fr, hi, it, ja, pt, ru, sv, tr, uk, zh. Defaults to en.',
+    description: 'Language code for localized labels. Supported values: ar, cs, de, el, en, es, fr, hi, it, ja, nl, pl, pt, ru, sr, sv, tr, uk, vi, zh. Defaults to en.',
     schema: {
       type: 'string',
       default: 'en',
-      enum: ['ar', 'de', 'el', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'pt', 'ru', 'sv', 'tr', 'uk', 'zh'],
+      enum: ['ar', 'cs', 'de', 'el', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'sr', 'sv', 'tr', 'uk', 'vi', 'zh'],
     },
   };
 }

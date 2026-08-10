@@ -8,7 +8,7 @@
  */
 
 import { api } from '/api.js';
-import { t } from '/i18n.js';
+import { getIntlLocale, t } from '/i18n.js';
 import { esc } from '/utils/html.js';
 import {
   openModal as openSharedModal,
@@ -837,7 +837,7 @@ function roleLabel(role) {
 // ausserhalb dieses Plans liegt.
 function getMonthName(monthIndex) {
   const monthDate = new Date(2000, monthIndex, 1);
-  return new Intl.DateTimeFormat(getLocale(), { month: 'long' }).format(monthDate);
+  return new Intl.DateTimeFormat(getIntlLocale(), { month: 'long' }).format(monthDate);
 }
 
 function formatMonthLabel(ym) {

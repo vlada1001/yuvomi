@@ -131,6 +131,18 @@ test('New Zealand preset uses NZD and local number formatting', () => {
   assert.ok(formatted.includes('1,234.56'));
 });
 
+test('Serbia preset uses RSD with Serbian Latin number formatting', () => {
+  const preset = REGION_PRESETS['sr-RS'];
+  assert.deepEqual(preset, { currency: 'RSD', date_format: 'dmy', time_format: '24h' });
+  const locale = numberLocaleFor({ region: 'sr-RS', ...preset });
+  const formatted = new Intl.NumberFormat('sr-Latn-RS', { style: 'currency', currency: 'RSD' })
+    .format(1234.56);
+
+  assert.equal(locale, 'sr-RS');
+  assert.match(formatted, /1\.234,56/);
+  assert.match(formatted, /RSD|din/);
+});
+
 test('numberLocaleFor derives the tag even without a stored region, and empties for custom', () => {
   // Region nicht gesetzt, aber Formate entsprechen einem Preset → abgeleiteter Tag.
   assert.equal(numberLocaleFor({ ...REGION_PRESETS['de-CH'] }), 'de-CH');

@@ -8,6 +8,7 @@ import * as db from '../db.js';
 import { createLogger } from '../logger.js';
 import { createNotificationChannelStore, NOTIFICATION_PROVIDERS } from '../services/notification-channels.js';
 import { notificationService as defaultNotificationService } from '../services/notifications.js';
+import { resolveHouseholdLocale, translate } from '../utils/i18n.js';
 
 const log = createLogger('NotificationRoutes');
 
@@ -95,9 +96,10 @@ export function buildRouter({
       if (!id) return res.status(400).json({ error: 'Invalid channel id.', code: 400 });
       const channel = store.getChannel(id, { includeSecrets: true });
       if (!channel) return res.status(404).json({ error: 'Notification channel not found.', code: 404 });
+      const locale = resolveHouseholdLocale(getDb());
       const payload = {
-        title: 'Yuvomi',
-        body: 'Yuvomi notification test',
+        title: translate(locale, 'settings.pushTestTitle'),
+        body: translate(locale, 'settings.pushTestBody'),
         url: '/settings/personal/notifications',
         tag: `notification-channel-test-${id}`,
         priority: 'default',

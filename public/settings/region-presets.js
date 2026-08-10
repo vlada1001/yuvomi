@@ -69,6 +69,7 @@ export const REGION_PRESETS = {
   'sv-SE': { currency: 'SEK', date_format: 'ymd', time_format: '24h' },
   'pl-PL': { currency: 'PLN', date_format: 'dmy', time_format: '24h' },
   'cs-CZ': { currency: 'CZK', date_format: 'dmy', time_format: '24h' },
+  'sr-RS': { currency: 'RSD', date_format: 'dmy', time_format: '24h' },
   'uk-UA': { currency: 'UAH', date_format: 'dmy', time_format: '24h' },
   'ru-RU': { currency: 'RUB', date_format: 'dmy', time_format: '24h' },
   'be-BY': { currency: 'BYN', date_format: 'dmy', time_format: '24h' },

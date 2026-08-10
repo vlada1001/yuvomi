@@ -417,7 +417,7 @@ function bindInviteEvents(container, initialInvites) {
       outputValue.select();
       window.yuvomi?.showToast(t('settings.invites.created'), 'success');
     } catch (err) {
-      showError(errorEl, err.message);
+      showError(errorEl, err?.status === 409 ? t('setup.errorUsernameTaken') : err.message);
     } finally {
       btn.disabled = false;
     }

@@ -42,6 +42,7 @@ const STUBS = {
     export const initI18n = async () => {};
     export const setLocale = async () => {};
     export const getLocale = () => 'de';
+    export const getIntlLocale = () => 'de';
     export const getFormatLocale = () => 'de';
     export const getNumberFormat = (options = {}) => new Intl.NumberFormat('de', options);
     export const getSupportedLocales = () => ['de', 'en'];

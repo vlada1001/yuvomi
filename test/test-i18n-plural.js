@@ -33,8 +33,42 @@ Object.defineProperty(global, 'navigator', {
   configurable: true,
 });
 
-const { initI18n, setLocale, t } = await import('../public/i18n.js');
+const { getFormatLocale, getIntlLocale, getLocale, initI18n, setLocale, t } = await import('../public/i18n.js');
 await initI18n();
+
+test('Serbisch nutzt für sichtbare Intl-Texte durchgehend lateinisches Script', async () => {
+  await setLocale('sr');
+  assert.equal(getLocale(), 'sr');
+  assert.equal(getIntlLocale(), 'sr-Latn');
+  assert.equal(getIntlLocale('sr-RS'), 'sr-Latn-RS');
+  assert.equal(getIntlLocale('de-DE'), 'de-DE');
+  assert.equal(document.documentElement.lang, 'sr-Latn');
+  assert.equal(
+    new Intl.DateTimeFormat(getIntlLocale(), { month: 'long' }).format(new Date(2026, 7, 10)),
+    'avgust',
+  );
+
+  localStorage.setItem('yuvomi-number-locale', 'sr-RS');
+  assert.equal(getFormatLocale(), 'sr-Latn-RS');
+  localStorage.removeItem('yuvomi-number-locale');
+  await setLocale('de');
+});
+
+test('Serbisch nutzt one, few und other auch nach 20 korrekt', async () => {
+  await setLocale('sr');
+  const expected = new Map([
+    [1, '1 otvorena stavka'],
+    [2, '2 otvorene stavke'],
+    [5, '5 otvorenih stavki'],
+    [21, '21 otvorena stavka'],
+    [22, '22 otvorene stavke'],
+    [25, '25 otvorenih stavki'],
+  ]);
+  for (const [count, value] of expected) {
+    assert.equal(t('nav.shoppingOpen', { count }), value);
+  }
+  await setLocale('de');
+});
 
 test('Deutsch: Singular und Plural je nach count', async () => {
   await setLocale('de');

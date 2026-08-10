@@ -6,7 +6,7 @@
 
 import { api } from '/api.js';
 import { canSeeWidget } from '/permissions.js';
-import { t, formatDate, formatTime, timeSuffix, getLocale, getNumberFormat } from '/i18n.js';
+import { t, formatDate, formatTime, timeSuffix, getLocale, getIntlLocale, getNumberFormat } from '/i18n.js';
 import { getReadableTextColor, AVATAR_FALLBACK_COLOR } from '/utils/color.js';
 import { esc, fmtLocation, renderMarkdownLight } from '/utils/html.js';
 import { toLocalDateKey, parseLocalDateKey, addLocalDays } from '/utils/date.js';
@@ -399,7 +399,7 @@ function greetingPeriod() {
 // (.dashboard-overview__date, text-transform). Bewusst lokales new Date()
 // (reines Anzeige-Datum, keine ISO-Konvertierung - Zeitzonen-Falle).
 function mastheadDateLabel(now = new Date()) {
-  return new Intl.DateTimeFormat(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  return new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
 }
 
 // Relatives Datumslabel: „Heute"/„Morgen", sonst das locale-formatierte Datum.
@@ -2588,7 +2588,7 @@ function renderWeatherWidget(weather) {
     const date = new Date(d.date + 'T12:00:00');
     const label = i === 0
       ? t('common.today')
-      : new Intl.DateTimeFormat(getLocale(), { weekday: 'short' }).format(date);
+    : new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'short' }).format(date);
     const extraCls = i >= 3 ? ' weather-forecast__day--extended' : '';
     // Der Balken trägt das Band der HÖCHSTtemperatur: sie ist die Zahl, nach
     // der ein Tag eingeschätzt wird ("wird es warm?"), und sie steht daneben.
@@ -2644,7 +2644,7 @@ function renderWeatherWidget(weather) {
  * Auskunft ist - „welcher Tag ist heute" fragt niemand nach der Ziffernfolge.
  */
 function clockWidgetParts(now = new Date()) {
-  const weekday = new Intl.DateTimeFormat(getLocale(), { weekday: 'long' }).format(now);
+  const weekday = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long' }).format(now);
   return {
     time: formatTime(now),
     date: `${weekday}, ${formatDate(now)}`,
@@ -2880,7 +2880,7 @@ function renderWallWeather(weather) {
     const date = new Date(`${d.date}T12:00:00`);
     const label = i === 0
       ? t('common.today')
-      : new Intl.DateTimeFormat(getLocale(), { weekday: 'short' }).format(date);
+      : new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'short' }).format(date);
     return `
       <li class="wall-weather__day"${weatherToneAttr(d.icon)}>
         <span class="wall-weather__day-label">${esc(label)}</span>

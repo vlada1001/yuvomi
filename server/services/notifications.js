@@ -18,7 +18,6 @@ const log = createLogger('Notifications');
 const APP_NAME = 'Yuvomi';
 // Greift nur, wenn die verknuepfte Entitaet inzwischen geloescht wurde: nie den
 // App-Namen als Body wiederholen, sonst besteht die Notification nur aus "Yuvomi" (#581).
-const FALLBACK_BODY = 'Reminder';
 const RETRY_DELAY_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 const PROVIDER_TIMEOUT_MS = 8_000;
@@ -124,7 +123,7 @@ function trackedDateBody(reminder) {
 }
 
 function reminderPayload(reminder, locale) {
-  const title = reminder.entity_title || FALLBACK_BODY;
+  const title = reminder.entity_title || translate(locale, 'calendar.iconBell');
   const origin = REMINDER_ORIGINS[reminder.entity_type];
   let body = title;
   if (reminder.entity_type === 'subscription' && reminder.entity_title) {

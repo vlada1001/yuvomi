@@ -150,6 +150,7 @@ const APP_SHELL = [
   '/utils/version.js',
   '/utils/wall-mode.js',
   '/offline.html',
+  '/offline-i18n.js',
   // offline.html laedt theme-init.js, damit die Huelle dieselbe Farbwelt
   // trifft wie die App (gespeicherter Wunsch schlaegt Systemeinstellung).
   // Ohne Precache waere die Wahl genau dann wirkungslos, wenn die Seite
@@ -185,6 +186,7 @@ const APP_LOCALES = [
   '/locales/pl.json',
   '/locales/pt.json',
   '/locales/ru.json',
+  '/locales/sr.json',
   '/locales/sv.json',
   '/locales/tr.json',
   '/locales/uk.json',

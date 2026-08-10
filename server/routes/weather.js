@@ -17,6 +17,20 @@ const cache = new Map();
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 50;
 
+const SERBIAN_CYRILLIC_TO_LATIN = {
+  А: 'A', а: 'a', Б: 'B', б: 'b', В: 'V', в: 'v', Г: 'G', г: 'g', Д: 'D', д: 'd',
+  Ђ: 'Đ', ђ: 'đ', Е: 'E', е: 'e', Ж: 'Ž', ж: 'ž', З: 'Z', з: 'z', И: 'I', и: 'i',
+  Ј: 'J', ј: 'j', К: 'K', к: 'k', Л: 'L', л: 'l', Љ: 'Lj', љ: 'lj', М: 'M', м: 'm',
+  Н: 'N', н: 'n', Њ: 'Nj', њ: 'nj', О: 'O', о: 'o', П: 'P', п: 'p', Р: 'R', р: 'r',
+  С: 'S', с: 's', Т: 'T', т: 't', Ћ: 'Ć', ћ: 'ć', У: 'U', у: 'u', Ф: 'F', ф: 'f',
+  Х: 'H', х: 'h', Ц: 'C', ц: 'c', Ч: 'Č', ч: 'č', Џ: 'Dž', џ: 'dž', Ш: 'Š', ш: 'š',
+};
+
+function serbianLatin(value, locale) {
+  if (String(locale).split('-')[0].toLowerCase() !== 'sr') return value;
+  return [...String(value ?? '')].map((char) => SERBIAN_CYRILLIC_TO_LATIN[char] ?? char).join('');
+}
+
 // ----------------------------------------------------------------
 // WMO Weather Interpretation Code → Lucide icon name
 // ----------------------------------------------------------------
@@ -219,7 +233,7 @@ export function buildRouter({ cfgGet: cfgGetFn = cfgGet, fetchFn = null } = {}) 
               temp_min: Math.round(Math.min(...temps)),
               temp_max: Math.round(Math.max(...temps)),
               icon:     noonItem.weather[0]?.icon,
-              desc:     noonItem.weather[0]?.description,
+              desc:     serbianLatin(noonItem.weather[0]?.description, owmLang),
             });
             if (forecastDays.length >= 5) break;
           }
@@ -227,14 +241,14 @@ export function buildRouter({ cfgGet: cfgGetFn = cfgGet, fetchFn = null } = {}) 
 
         data = {
           provider: 'openweathermap',
-          city: currentJson.name,
+          city: serbianLatin(currentJson.name, owmLang),
           units,
           current: {
             temp:       Math.round(currentJson.main.temp),
             feels_like: Math.round(currentJson.main.feels_like),
             humidity:   currentJson.main.humidity,
             icon:       currentJson.weather[0]?.icon,
-            desc:       currentJson.weather[0]?.description,
+            desc:       serbianLatin(currentJson.weather[0]?.description, owmLang),
             // metric/standard: m/s → km/h; imperial: already mph
             wind_speed: units === 'imperial'
               ? Math.round(currentJson.wind?.speed ?? 0)

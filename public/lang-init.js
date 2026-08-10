@@ -11,7 +11,7 @@
 //
 // Resolve-Logik gespiegelt aus i18n.js (resolveLocale): bei Änderung dort mitziehen.
 (function() {
-  var SUPPORTED = ['de', 'en', 'es', 'fr', 'it', 'sv', 'el', 'ru', 'tr', 'zh', 'ja', 'ar', 'hi', 'pt', 'uk', 'pl', 'nl', 'cs', 'vi', 'hu', 'ko', 'id', 'fa'];
+  var SUPPORTED = ['de', 'en', 'es', 'fr', 'it', 'sv', 'el', 'ru', 'tr', 'zh', 'ja', 'ar', 'hi', 'pt', 'uk', 'pl', 'nl', 'cs', 'vi', 'hu', 'ko', 'id', 'fa', 'fil', 'sr'];
   var STORAGE_KEY = 'yuvomi-locale';
 
   function resolve() {
@@ -29,6 +29,8 @@
   }
 
   var locale = resolve();
-  document.documentElement.lang = locale;
+  document.documentElement.lang = locale === 'sr' ? 'sr-Latn' : locale;
   document.documentElement.dir = (locale === 'ar' || locale === 'fa') ? 'rtl' : 'ltr';
+  var manifest = document.querySelector && document.querySelector('link[rel="manifest"]');
+  if (manifest) manifest.href = '/manifest.webmanifest?lang=' + encodeURIComponent(locale);
 })();

@@ -69,6 +69,7 @@ import permissionsRouter from './routes/permissions.js';
 import changelogRouter from './routes/changelog.js';
 import mcpRouter from './mcp/server.js';
 import { moduleForPath, requiredAccess, tokenAllows } from './scopes.js';
+import { getSupportedLocales, isSupportedLocale, translate } from './utils/i18n.js';
 
 const log     = createLogger('Server');
 const logSync = createLogger('Sync');
@@ -287,12 +288,19 @@ app.get('/manifest.webmanifest', apiLimiter, (req, res) => {
     // fall back to default
   }
 
+  const requested = String(req.query.lang || req.get('accept-language') || '')
+    .split(',')
+    .map((tag) => tag.split(';')[0].trim().split('-')[0].toLowerCase())
+    .find((locale) => isSupportedLocale(locale));
+  const locale = requested || (getSupportedLocales().includes('en') ? 'en' : 'de');
+  const manifestLocale = locale === 'sr' ? 'sr-Latn' : locale;
+
   res.type('application/manifest+json');
   res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.json({
-    name: `${appName} Familienplaner`,
+    name: appName,
     short_name: appName,
-    description: 'Selbstgehosteter Familienplaner',
+    description: translate(locale, 'onboarding.step1Body'),
     id: '/',
     start_url: '/',
     scope: '/',
@@ -303,7 +311,7 @@ app.get('/manifest.webmanifest', apiLimiter, (req, res) => {
     // zusammenbleiben: der App-Grund (#F5F3ED = --neutral-100, warmes Papier).
     theme_color: '#F5F3ED',
     background_color: '#F5F3ED',
-    lang: 'de-DE',
+    lang: manifestLocale,
     categories: ['productivity', 'lifestyle'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

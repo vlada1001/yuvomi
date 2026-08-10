@@ -1,5 +1,5 @@
 import {
-  getLocale,
+  getIntlLocale,
   getSupportedLocales,
   setLocale,
   t,
@@ -64,7 +64,7 @@ function formatOptions(selected) {
 }
 
 function regionOptions(selectedRegion) {
-  const locale = getLocale();
+  const locale = getIntlLocale();
   // Nach dem angezeigten Namen sortieren, nicht nach der Reihenfolge in
   // REGION_PRESETS: die ist nach Sprachfamilie gruppiert und war bei einem
   // Dutzend Einträgen noch überschaubar. Mit der Amerika-Abdeckung sind es
@@ -82,7 +82,7 @@ function regionOptions(selectedRegion) {
 
 function localeLabel(locale) {
   try {
-    return new Intl.DisplayNames([getLocale()], { type: 'language' }).of(locale) || locale;
+    return new Intl.DisplayNames([getIntlLocale()], { type: 'language' }).of(locale) || locale;
   } catch {
     return locale;
   }
